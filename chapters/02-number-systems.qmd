@@ -1,0 +1,386 @@
+# Introduction to Number Systems
+
+## Introduction
+
+Before we delve into the world of embedded systems and microcontrollers,
+it's essential to establish a strong understanding of the Number Systems
+that form the backbone of digital electronics. While this concept has
+been introduced in several other courses, a thorough understanding will
+be critical in this course. These number systems are vital for
+programming and interfacing with embedded devices as they bridge the gap
+between the decimal number system we use daily and the binary number
+system used in computers.
+
+## Decimal (Base 10)
+
+The decimal number system, which we use every day, is known as Base 10.
+It is the standard for representing both integer and non-integer
+numbers. It is based on 10 symbols: 0, 1, 2, 3, 4, 5, 6, 7, 8, and 9.
+Each digit’s position is assigned a weight of 10^n^, where n is the
+digit’s position, with the rightmost position being position 0. The
+value of the number is the sum of all the digits multiplied by their
+respective positional weights. For example, the decimal 345 is
+equivalent to the power sequence below.
+
+![Decimal Number 345 Expanded out](../media/images/image3.png){
+  #fig-decimal-expanded
+  fig-alt="The number 345 is expanded into its hundreds, tens, and ones place
+  values."
+  width="7.276in"
+  fig-align="center"
+}
+
+Let us take a moment to review what these numbers represent. When we
+write decimal numbers (Base 10), we use positional notation, where each
+digit is multiplied by a power of 10. For example, the decimal number
+953.625 can be decomposed into its position notation, as shown below.
+
+  --------------------------------------------------------------------------
+  Digits     9          5         3         6         2          5
+  ---------- ---------- --------- --------- --------- ---------- -----------
+  Power of   10^2^ =    10^1^ =   10^0^ = 1 10^-1^ =  10^-2^ =   10^-3^ =
+  10         100        10                  0.1       0.01       0.001
+
+  --------------------------------------------------------------------------
+
+: Example of Decimal Positional Power with Fractions {#tbl-example-of-decimal-positional-power}
+
+We can write the table above as an equation:
+
+\begin{aligned}
+9(10^2) + 5(10^1) + 3(10^0) + 6(10^{-1}) + 2(10^{-2}) + 5(10^{-3}) = 953.625
+\end{aligned}
+
+Any positive integer R (where R \> 1) can be chosen as the radix or base
+of a number system. If the base is R, then R digits (0, 1, …, R−1) are
+used. For example, in base 10, R is 10, and the digits are 0 through 9.
+
+Any number written in positional notation can be expanded into a power
+series of R. For example, the equation above for 953.625 is the power
+series with R = 10.
+
+::: {.callout-important}
+The decimal point separates the positive and negative powers.
+:::
+
+In mathematics, 10*^3^* represents 10 raised to the power of 3, where 10
+is the base, and 3 is the exponent. It represents shorthand for the
+number multiplied by itself a certain number of times. In other words,
+we say 10*^3^* represents “10 to the third power”, “10 to the power 3,”
+or “10 cubed”. Mathematically 10*^3^* means 10 x 10 x 10 = 1,000.
+
+Above, we introduced negative exponents such as 10*^-1^*. A negative
+exponent means the inverse. If 10*^3^* means 10 x 10 x 10 = 1,000 then
+10*^-3^* means
+$\frac{1}{10}\  \times \ \frac{1}{10}\  \times \ \ \frac{1}{10}\  = \ \frac{1}{10 \times 10 \times 10}\  = \frac{1}{1,000}$
+= 0.001
+
+## Binary (Base 2)
+
+We can apply the concepts discussed with decimal numbers (Base 10) to
+create other number systems with different base values. For example,
+most modern computers and digital systems use the binary system
+internally. The binary number system is called Base 2 because it is
+based on powers of 2. In this system, each binary digit (bit) represents
+one of two values, 0 and 1.
+
+Like decimal numbers, each digit position in a binary number is
+represented by a weight. However, in binary, that weight is a power of
+2. Each digit's position is numbered 0 to N from right to left. For
+example, in the binary number 1101:
+
+  ------------------------------------------------------------------------
+  Digits          3              2             1             0
+  --------------- -------------- ------------- ------------- -------------
+  Positional      2^3^ = 8       2^2^ = 4      2^1^ = 2      2^0^ = 1
+  Power
+
+  ------------------------------------------------------------------------
+
+: Example of Positional Power for Base 2 Numbers {#tbl-example-of-binary-positional-power}
+
+We can write the binary number 1101 as an equation:
+
+1101 = (1 × 2^3^) + (1 × 2^2^) + (0 × 2^1^) + (1 × 2^0^) = (1 \* 8) + (1
+\* 4) + (0 \* 2) + (1 \* 1) = 8 + 4 + 0 + 1 = 13
+\end{aligned}
+
+
+Therefore, the binary number 1101 is equivalent to the decimal number
+13.
+
+## Octal (Base 8)
+
+Writing binary numbers can become cumbersome, especially when there are
+many digits. For example, when studying computer colors, defining a
+color in red, green, and blue requires 24 bits. Here is an example of a
+color value in binary: 100110010011001111111111
+
+In such cases, we need a more compact way to represent long strings of
+1s and 0s. Octal provides this compact representation by grouping
+binary digits into sets of three. The octal number system is based on
+8 symbols: 0 through 7. It is another base used in computing,
+particularly in some contexts where binary values are easier to read in
+a shorter form.
+
+Like decimal numbers, each digit position in an octal number is
+represented by a weight. In octal, that weight is a power of 8. Each
+digit's position is numbered 0 to N from right to left. For example, in
+the octal number 157:
+
+  -------------------------------------------------------------------------
+  Digits              2                 1                 0
+  ------------------- ----------------- ----------------- -----------------
+  Positional Power    8^2^ = 64         8^1^ = 8          8^0^ = 1
+
+  -------------------------------------------------------------------------
+
+: Example of Positional Power for Base 8 Numbers {#tbl-example-of-octal-positional-power}
+
+We can write the octal number 157 as an equation:
+
+\begin{aligned}
+157 = (1 × 8^2) + (5 × 8^1) + (7 × 8^0) = (1 \* 64) + (5\* 8) + (7
+\* 1) = 64 + 40 + 7 = 111
+\end{aligned}
+
+Therefore, the octal number 157 is equivalent to the decimal number 111.
+
+### Converting from Binary to Octal
+
+When converting from binary to octal, the binary digits are grouped into
+sets of 3 bits. Start from the right and work leftward. If the last
+group contains fewer than 3 bits, pad it with leading zeros to make it a
+complete group.
+
+For example, to convert the binary number 100110010011001111111111 to
+octal, we can make groups of 3 bits as shown below.
+
+\begin{aligned}
+100110010011001111111111 = 100\_110\_010\_011\_001\_111\_111\_111
+\end{aligned}
+
+Starting on the right side and working towards the left is critical. The
+underscore was used to help show the grouping and tell the reader that
+it is a single binary number, not eight separate 3-bit binary numbers.
+
+Now, we convert each 3-bit value to its octal representation. For each
+3-bit group, we consider positional weights 4, 2, and 1. For example,
+the binary value 011 represents 0(4) + 1(2) + 1(1) = 3. Therefore,
+the conversion is as shown below.
+
+\begin{aligned}
+_001_111_111_111~2~ = 46231777~8~.
+\end{aligned}
+
+## Hexadecimal (Base 16)
+
+The hexadecimal (or hex for short) system is often used in computing as
+a more human-friendly representation of binary-coded values to make
+working with long strings of 1s and 0s easier. It is based on 16
+symbols: 0-9 and A-F, where A stands for 10, B for 11, C for 12, D for
+13, E for 14, and F for 15.
+
+Each digit position in a hexadecimal number represents a power of 16.
+
+Like the previous number systems, each digit position in a hexadecimal
+number is represented by a weight. However, in hexadecimal, that weight
+is a power of 16. Each digit's position is numbered 0 to N from right to
+left. For example, in the hexadecimal number 2A3:
+
+  -------------------------------------------------------------------------
+  Digits              2                 1                 0
+  ------------------- ----------------- ----------------- -----------------
+  Positional Power    16^2^ = 256       16^1^ = 16        16^0^ = 1
+
+  -------------------------------------------------------------------------
+
+: Example of Positional Power for Base 16 Numbers {#tbl-example-of-hexadecimal-positional-power}
+
+We can write the hexadecimal number 2A3 as an equation:
+
+\begin{aligned}
+(16) + (3 \* 1) = 512 + 160 + 3 = 675
+\end{aligned}
+
+Therefore, the hexadecimal number 2A3 is equivalent to the decimal
+number 675.
+
+## Identifying the Number Base
+
+When working with different number systems, it can be confusing to
+determine which system is being used. For example, does 10 represent a
+decimal, hexadecimal, or binary value? Therefore, a subscript is often
+used to identify the base or radix of the number system.
+
+For example:
+
+-   10~2~ is binary 10
+
+-   10~10~ is decimal 10
+
+-   10~16~ is hexadecimal 10
+
+You may see a 0x prefix added to the number when representing
+hexadecimal numbers. The C programming language uses this prefix to identify hexadecimal
+integer constants. It is now commonly used in programming to indicate
+that a number is written in hexadecimal. Therefore, 45~16~ is often written as 0x45.
+
+## Decimal to Binary Conversion
+
+The previous section showed how to convert binary, octal, and
+hexadecimal numbers to decimals. This section converts a decimal number
+to binary by repeatedly applying division.
+
+### Long Division Refresher
+
+When converting from decimal to binary, it is worth reviewing the
+process of long division. For example, say you want to divide the number
+27 by 2. The long division process is illustrated below.
+
+![Long Division of 27 by 2](../media/images/image4.png){
+  #fig-long-division
+  fig-alt="The long division of 27 by 2, showing the quotient and remainder."
+  width="1.5in"
+  fig-align="center"
+}
+
+The result of 27 divided by 2 is 13, with a remainder of 1. This can
+also be written as a mixed number: 13½ or a decimal (13.5), which
+results when you use a calculator.
+
+### Why the Remainder Matters
+
+We are interested in the remainder obtained from long division when
+converting a decimal to base R. You perform this long division to
+determine the remainder because most calculators do not display the
+remainder as a fraction.
+
+For example, if we enter 27 / 2 into the calculator, we get 13.5 for a
+result. To get the remainder, we need an additional step: multiply 2
+(i.e., the base) by 0.5 to get the remainder of 1. Therefore, 27 divided
+by 2 is 13 with a remainder of 1.
+
+This document uses the notation $\frac{27}{2} = 13\ \text{r}\ 1$ to
+represent the long division.
+
+Let’s assume we want to convert the number 53~10~ to binary or base 2.
+The division method requires dividing 53 by 2 repeatedly until the
+quotient is 0. The remainder of each division is the binary bit, where
+**the first division is the least significant bit**.
+
+Below is the sequence of operations to convert 53~10~ to binary or base
+2.
+
+$$\frac{53}{2} = 26\ \text{r}\ 1$$
+
+$$\frac{26}{2} = 13\ \text{r}\ 0$$
+
+$$\frac{13}{2} = 6\ \text{r}\ 1$$
+
+$$\frac{6}{2} = 3\ \text{r}\ 0$$
+
+$$\frac{3}{2} = 1\ \text{r}\ 1$$
+
+$$\frac{1}{2} = 0\ \text{r}\ 1$$
+
+Therefore, 53~10~ to binary or base 2 is 0011_0101~2~. The leading
+zeros make the two 4-bit groups explicit; the underscore separates
+the groups for readability.
+
+## Decimal to Base N Conversion
+
+Using our desired base system, we can convert any decimal number to any
+base by successive division. For example, let’s assume we have the
+number 53~10~ and want to convert it to octal or base 8. In this case,
+we divide the number repeatedly by 8, as shown below.
+
+$$\frac{53}{8} = 6\ \text{r}\ 5$$
+
+$$\frac{6}{8} = 0\ \text{r}\ 6$$
+
+Therefore, 53~10~ to octal or base 8 is 65~8~.
+
+We can convert the number 53~10~ into any base. For example, let's
+assume we have a ternary or base 3, as shown below.
+
+$$\frac{53}{3} = 17\ \text{r}\ 2$$
+
+$$\frac{17}{3} = 5\ \text{r}\ 2$$
+
+$$\frac{5}{3} = 1\ \text{r}\ 2$$
+
+$$\frac{1}{3} = 0\ \text{r}\ 1$$
+
+Therefore, 53~10~ to ternary or base 3 is 1222~3~.
+
+## Using Prefix Notation
+
+In mathematics and science, prefix notation is often used to represent
+large and small quantities more succinctly. Prefixes like 'kilo-',
+'mega-', and 'giga-' are combined with units to denote multiplication by
+powers of 10. For instance, the prefix 'kilo-' (symbol 'k') means 1,000
+(10\^3), 'mega-' (symbol 'M') means 1,000,000 (10\^6), and 'giga-'
+(symbol 'G') means 1,000,000,000 (10\^9). This system enables a more
+straightforward expression and understanding of large values without
+requiring lengthy numerical strings.
+
+Confusion has arisen over the abbreviations used for large numbers,
+especially in computing. The SI prefixes k, M, and G represent 1,000,
+1,000,000, and 1,000,000,000, respectively. Some computing contexts
+have used these same prefixes for powers of 2, even though the SI
+prefixes are defined using powers of 10.
+
+For example, 1 GHz (gigahertz) is 1,000,000,000 Hz because the SI
+prefix giga- represents a factor of 10^9^. For data storage, 1 GB
+(gigabyte) represents 1,000,000,000 bytes, while 1 GiB (gibibyte)
+represents 1,073,741,824 bytes. Using GB and GiB distinctly avoids
+confusing decimal and binary multiples.
+
+To resolve this confusion, the International Electrotechnical Commission
+(IEC) introduced new prefixes for binary multiples in 1998. These new
+terms, endorsed by the Institute of Electrical and Electronics Engineers
+(IEEE) and the International Committee for Weights and Measures (CIPM),
+provide clarity by distinguishing binary prefixes from their decimal
+counterparts.
+
++--------+------------+------------+--+-------+------------+------------+
+| Decimal| SI Decimal | SI Decimal |  |Binary | IEC Binary | IEC Binary |
+| Value  |   Prefix   |    Term    |  |Value  |   Prefix   |    Term    |
++:======:+:==========:+:==========:+==+:=====:+:==========:+:==========:+
+| 10^3^  | k          | kilo-      |  |2^10^  | Ki         | Kibi-      |
++--------+------------+------------+--+-------+------------+------------+
+| 10^6^  | M          | mega-      |  |2^20^  | Mi         | mebi-      |
++--------+------------+------------+--+-------+------------+------------+
+| 10^9^  | G          | gigi-      |  |2^30^  | Gi         | gibi-      |
++--------+------------+------------+--+-------+------------+------------+
+| 10^12^ | T          | tera-      |  |2^40^  | Ti         | tebi-      |
++--------+------------+------------+--+-------+------------+------------+
+| 10^15^ | P          | peta-      |  |2^50^  | Pi         | pebi-      |
++--------+------------+------------+--+-------+------------+------------+
+| 10^18^ | E          | exa-       |  |2^60^  | Ei         | exbi-      |
++--------+------------+------------+--+-------+------------+------------+
+
+: Abbreviation for Larger Numbers {#tbl-abbreviation-for-larger-numbers}
+
+In scientific terms, 2 kilovolts means 2,000 volts, while 2 kibibytes
+(KiB) specifies 2,048 bytes. The name kibibyte combines the familiar
+"kilo" prefix idea with a binary multiple; it is a unit of information
+or computer storage.
+
+-   1 KiB = 2^10^ bytes = 1024 bytes
+
+-   1 MiB = 2^20^ bytes = 1,048,576 bytes
+
+-   1 GiB = 2^30^ bytes = 1,073,741,824 bytes
+
+These abbreviations can also specify the number of binary bits. The term
+kibibit (Kibit) is a contraction of "kilo binary bit."
+
+These standardized terms can reduce confusion and ensure clear
+communication, especially in engineering and technical contexts.
+However, the use of k, M, and G in computing is still common, and
+usage can vary by context and manufacturer. Be familiar with both sets
+of prefixes, and use the appropriate symbol when specifying a quantity.
+Some computer memory capacities are expressed using binary multiples,
+while storage devices are commonly marketed using decimal multiples.

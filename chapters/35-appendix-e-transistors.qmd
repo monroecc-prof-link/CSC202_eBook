@@ -1,0 +1,297 @@
+# Appendix E: Using Transistors
+
+## Overview
+
+When connecting microcontrollers or microprocessors, such as the
+MSPM0G3507 or Raspberry Pi, to external peripherals, we quickly
+encounter a limitation: GPIO pins can supply only a small amount of
+current, which is insufficient for powering larger devices like motors,
+buzzers, or relays.
+
+This is where transistors are useful. You can think of a transistor as a
+switch controlled by a digital signal from the processor. When "on," the
+transistor allows a much larger current to flow through it. The key
+point is that the processor only needs to send a small control signal to
+activate it. In essence, a transistor uses a small control signal to control a
+larger current, which is why transistors are often described as
+electronic switches or amplifiers. The transistor does not provide
+additional power; the load current comes from the external supply.
+
+A transistor is a three-terminal semiconductor device. The terminals are
+commonly labeled as shown below
+
+![Transistor and Schematic Symbols](../media/images/image233.png){
+  #fig-transistor-and-schematic-symbols
+  fig-alt="Diagram of a three-terminal transistor with its terminals labeled, alongside its schematic symbols."
+  width="6.0in"
+  fig-align="center"
+}
+
+However, in switching applications, we’re usually less concerned with
+precise amplification and more focused on whether the transistor is
+fully on or fully off. When working with transistors, people often say
+the transistor is saturated when it is fully on, and in cutoff when it
+is fully off.
+
+## Low-Side Switch with NPN Transistor
+
+Common general-purpose NPN transistors include the S8050 and 2N3904. One of
+the most common ways to use a transistor with a processor is to act as a
+low-side switch. In this configuration, the transistor is placed between
+the load and ground.
+
+The switching configuration is shown in the figure below.
+
+![Low-Switching Configuration](../media/images/image234.png){
+  #fig-low-switching-configuration
+  fig-alt="Circuit diagram of a transistor used as a low-side switch, with a GPIO pin driving the base through a resistor."
+  width="4.0in"
+  fig-align="center"
+}
+
+When the GPIO pin goes high, a small current flows into the base, which
+turns on the transistor. The transistor then allows a much larger
+current to flow from the collector to the emitter (i.e., from the load
+to ground), turning the load on.
+
+When using a transistor as a switch, especially in a low-side
+configuration, it's important to understand a few key parameters from
+the datasheet. These values help you choose the right transistor and
+design the circuit, so it operates reliably and safely.
+
+### Collector Current (I~C\ max~)
+
+This is the datasheet's maximum rated collector current under its
+specified test and thermal conditions. It is an absolute maximum, not a
+recommended operating target. If the load current approaches or exceeds
+the device's rating, the transistor may overheat or be damaged. Check
+the package power dissipation, temperature limits, and safe operating
+conditions as well as the headline current rating.
+
+### Saturation Voltage (V~CE(sat)~)
+
+When the transistor is driven into saturation, a voltage remains
+between the collector and emitter. The saturation voltage depends on
+collector current, base current, and the specific transistor; consult
+the datasheet rather than assuming a fixed 0.2–0.3 V drop. This voltage
+reduces the voltage available to the load and causes power dissipation
+in the transistor.
+
+### Base Current (I~B~)
+
+This is the current that must flow into the base to drive the
+transistor into saturation. A common starting point for switching
+design is to use a forced current gain much lower than the transistor's
+small-signal gain; a forced beta of about 10 is sometimes used as a
+conservative estimate.
+The required base current must still be checked against the transistor
+datasheet and the microcontroller's per-pin and total GPIO current
+limits. Do not assume that every GPIO pin can safely source 6 mA.
+
+To use a transistor safely with a microcontroller, you must calculate
+the correct value for the base resistor using the equation below.
+
+$$R_{B} = \frac{V_{GPIO} - \ V_{BE}}{I_{B}}$$
+
+Where:
+
+-   V~GPIO~​ is the output voltage of the GPIO pin (typically 3.3 V or
+    5 V)
+
+-   V~BE~ is the base-emitter voltage. Approximately 0.7 V is a useful
+    first estimate for a silicon transistor, but the value depends on
+    current and temperature; consult the datasheet for the design.
+
+-   I~B~ is the required base current, selected using the transistor's
+    datasheet and the chosen forced-beta design assumption.
+
+For example, let's say we are using a 3.3 V GPIO pin to switch a 30 mA
+load using an NPN transistor with a typical gain (β) of 100. Because the
+GPIO pin cannot supply 30 mA directly, we'll use the transistor in a
+low-side switch configuration.
+
+To ensure the transistor is fully saturated (fully "on"), we don't rely
+on the actual gain value. Instead, we use a conservative rule of thumb:
+assume an effective gain of 10 (i.e., base current = collector current ÷
+10). This compensates for variation in β and guarantees reliable
+switching.
+
+$$I_{B} = \frac{I_{C}\ }{\frac{\beta}{10}} = \frac{30\ mA}{100/10} = 3\ mA$$
+
+This base current does not exceed the typical GPIO current limit of
+6 mA, so the setup is safe.
+
+Now we calculate the base resistor as shown below.
+
+$$R_{B} = \frac{V_{GPIO} - \ V_{BE}}{I_{B}} = \ \frac{3.3V - \ 0.7V}{3\ mA} = 867\ \Omega\ $$
+
+You can use the nearest standard resistor value: 820 Ω or 1 kΩ. In this
+way, the GPIO only provides 2–3 mA, while the transistor handles the
+30mA load.
+
+## High-Side Switch with PNP Transistor
+
+A PNP transistor works similarly to an NPN transistor but is often used
+in a high-side switch configuration. In this setup, the transistor is
+placed between the power supply and the load, rather than between the
+load and ground. This configuration is useful when the load should remain connected to
+ground and the positive supply is being switched. As with the NPN
+low-side circuit, inductive loads require suitable transient
+suppression.
+
+The switching configuration is shown in the figure below.
+
+![High-Switching Configuration](../media/images/image235.png){
+  #fig-high-switching-configuration
+  fig-alt="Circuit diagram of a transistor used as a high-side switch, with a base resistor between the GPIO pin and the transistor."
+  width="4.0in"
+  fig-align="center"
+}
+
+A base resistor is still required to limit the base current. However,
+the resistor calculation must use the PNP emitter supply, the
+base-emitter voltage, and the low-level voltage produced by the driver.
+Do not automatically reuse the NPN low-side calculation: the PNP's
+current path and control voltages are different.
+
+However, there are two critical issues to watch out for when using a PNP
+transistor.
+
+### Control Logic Is Inverted
+
+The first difference is that the logic is inverted compared to an NPN
+switch. This means if you're switching with a PNP transistor, your
+software logic is inverted.
+
+-   Setting the GPIO pin LOW turns the PNP transistor ON (powers the
+    load)
+
+-   Setting the GPIO pin HIGH turns the PNP transistor OFF (load is
+    disconnected)
+
+This happens because a PNP transistor turns on when its base is at a
+lower voltage than its emitter. Therefore, when the base is pulled low
+(relative to the emitter), the transistor conducts, allowing current to
+flow from the emitter to the collector and thereby powering the load.
+
+### Voltage Compatibility
+
+The second, more serious issue is related to voltage levels. This is
+especially important when your load uses a different voltage than your
+microcontroller.
+
+Suppose your load runs at 5 V, and your GPIO runs at 3.3 V. In this
+case, you’ll run into a problem:
+
+-   The emitter of the PNP is connected to 5 V
+
+-   The GPIO pin can only output up to 3.3 V
+
+When the GPIO is high at 3.3 V, it is still 1.7 V below the 5 V
+emitter. That leaves a forward voltage across the base-emitter junction,
+so the transistor may continue conducting instead of turning fully off.
+Use a level-shifting driver (for example, an NPN transistor or a suitable
+MOSFET stage) and a pull-up resistor to the PNP emitter supply.
+
+## N-Channel MOSFET
+
+While bipolar transistors (BJTs) like NPN and PNP are common and cheap,
+MOSFETs are often better suited for switching tasks, especially when you
+need to drive higher currents more efficiently.
+
+A MOSFET (Metal-Oxide-Semiconductor Field-Effect Transistor) works
+similarly to a regular transistor but uses voltage at the gate instead
+of current at the base to turn on.
+
+For microcontroller-based switching, the most common configuration is an
+N-channel MOSFET used as a low-side switch. While P-channel MOSFETs are
+used for high-side switching, we’ll focus only on N-channel types here
+for simplicity.
+
+An N-channel MOSFET is a three-terminal semiconductor device. Its
+terminals are commonly labeled as shown in the diagram below.
+
+![N-Channel MOSFET and Schematic Symbols](../media/images/image236.png){
+  #fig-n-channel-mosfet-and-schematic-symbols
+  fig-alt="Diagram of an N-channel MOSFET with its gate, drain and source terminals labeled, alongside its schematic symbol."
+  width="4.0in"
+  fig-align="center"
+}
+
+When the GPIO outputs a high voltage, the MOSFET turns on, allowing
+current to flow from the drain to the source and powering the load.
+
+When using a MOSFET as a switch, especially in a low-side configuration
+driven by a processor, it's important to understand a few key parameters
+from the datasheet. These values help you choose a MOSFET that will turn
+on fully, handle the load safely, and operate efficiently.
+
+### Gate Threshold Voltage (V~GS(th)~)
+
+This is the gate-source voltage at which a very small specified drain
+current begins to flow. It does not indicate that the MOSFET is fully
+turned on. Do not select a MOSFET based only on its threshold voltage.
+For a 3.3 V GPIO drive, choose a device whose datasheet specifies
+R~DS(on)~ at a gate-source voltage of 2.5 V or lower (or at the actual
+available gate voltage).
+
+::: {.callout-warning}
+A low threshold voltage alone does not guarantee low on-state
+resistance at the GPIO's drive voltage. Check the specified R~DS(on)~
+under the intended gate-drive conditions to avoid excessive voltage
+drop and heating.
+:::
+
+### On-State Resistance (R~DS(on)~)
+
+This is the resistance between the drain and source when the MOSFET is
+fully turned on. A lower R~DS(on)~ means less power is lost as heat and
+more voltage reaches the load.
+
+For high-current loads, this resistance can significantly impact
+efficiency and determine whether a heatsink is necessary. Always look
+for a low R~DS(on)~, especially for switching tasks.
+
+### Drain Current (I~D~)
+
+This is the maximum current that the MOSFET can handle flowing from the
+drain to the source. If your load draws more than this value, the MOSFET
+may overheat or fail.
+
+Choose a MOSFET whose current rating, power dissipation, and safe
+operating area are adequate for the load under the actual thermal
+conditions. A simple rule of thumb is to use a multiplier such as 1.5 times the load current. However, this is not a substitute for checking the datasheet and calculating conduction
+losses.
+
+Some MOSFETs are marketed as “logic-level” devices, but the label
+alone does not guarantee suitable performance at 3.3 V. Check the
+datasheet for an R~DS(on)~ specification at the gate voltage your
+microcontroller can provide. Other MOSFETs may specify their on-state
+resistance only at higher gate voltages and may not be suitable for
+direct GPIO drive.
+
+Although MOSFETs don’t draw continuous gate current, their gate acts
+like a capacitor. This requires several practical design components to
+protect your circuit and minimize unwanted behavior.
+
+### Gate Resistor
+
+Although the gate draws almost no steady-state current, it behaves like
+a capacitor during switching. A resistor between the GPIO and the gate can:
+
+-   Limit the peak current used to charge and discharge the gate
+    capacitance.
+
+-   Reduce ringing and electromagnetic interference.
+
+-   Control switching speed. Its value should be selected with the
+    GPIO drive capability and required switching time in mind.
+
+### Gate Pull-Down Resistor
+
+Without a pull-down resistor, the gate may float while the
+microcontroller is unpowered, resetting, or configuring the GPIO. This
+can turn the MOSFET on unintentionally. A gate-to-ground pull-down
+provides a defined off state until the GPIO actively drives the gate
+high. A value such as 10 kΩ is a common starting point, but the value
+should account for leakage, noise, and the required turn-off behavior.

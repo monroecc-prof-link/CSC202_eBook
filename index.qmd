@@ -1,0 +1,69 @@
+```{=html}
+<style>
+  #title-block-header,
+  .quarto-title-block { display: none; }
+</style>
+```
+ 
+::: {.content-visible when-format="html"}
+::: {.cover}
+ 
+```{=html}
+<div class="bits" aria-hidden="true">
+  <span class="byte"><span class="nib"><i></i><b></b><i></i><i></i></span><span class="nib"><i></i><i></i><b></b><b></b></span></span>
+  <span class="byte"><span class="nib"><i></i><b></b><i></i><b></b></span><span class="nib"><i></i><i></i><b></b><b></b></span></span>
+  <span class="byte"><span class="nib"><i></i><b></b><i></i><i></i></span><span class="nib"><i></i><i></i><b></b><b></b></span></span>
+  <span class="byte"><span class="nib"><i></i><i></i><b></b><b></b></span><span class="nib"><i></i><i></i><b></b><i></i></span></span>
+</div>
+```
+ 
+::: {.cover-title}
+Programming Embedded Microcontrollers in C and Assembly
+:::
+ 
+::: {.cover-subtitle}
+CSC-202 Course Notes
+:::
+ 
+Version {{< var revision >}} ({{< var revision-date >}})
+
+![]../media/images/image2.jpeg){fig-alt="Photo of the CSC202 Expansion Board."}
+ 
+::: {.cover-meta}
+Bruce Link
+ 
+Associate Professor
+
+Information & Computer Technologies 
+ 
+Monroe Community College
+:::
+ 
+:::
+:::
+ 
+::: {.content-hidden when-format="html"}
+Revision 4.1
+ 
+![]../media/images/image2.jpeg){fig-alt="Photo of the CSC202 Expansion Board." width="80%"}
+:::
+ 
+# About these notes {.unnumbered}
+ 
+These notes accompany the CSC202 lectures and labs. They are meant as a quick, searchable reference: the key ideas, the registers and code patterns you will use, and the wiring for the boards in this course.
+ 
+## How the book is organized {.unnumbered}
+ 
+- **Foundations:** [number systems](chapters/02-number-systems.qmd), [signed and unsigned numbers](chapters/03-signed-numbers.qmd), and [processor architecture](chapters/04-processor-architecture.qmd).
+- **The hardware:** the [Arm Cortex-M0+](chapters/06-arm-cortex-m0.qmd) core, the [Texas Instruments MSPM0+](chapters/07-ti-mspm0.qmd) microcontroller, the [LaunchPad](chapters/09-launchpad.qmd), and the [CSC202 Expansion Board](chapters/10-csc202-board.qmd).
+- **Programming:** [software development fundamentals](chapters/11-software-development.qmd), [Assembly](chapters/12-assembly.qmd), and [C](chapters/13-c-basics.qmd).
+- **Peripherals and interfacing:** output and input devices, state machines, the LCD, interrupts, the ADC, PWM, timers, serial communication, SPI, the DAC, and the ultrasonic sensor, starting with [Interfacing with Output Devices](chapters/16-output-devices.qmd).
+- **Appendices:** the [pin function table](chapters/31-appendix-a-mspm0g3507-pin-function.qmd), [coding best practices](chapters/32-appendix-b-coding-practices.qmd), [Git and GitHub](chapters/33-appendix-c-git-and-github.qmd), I2C, and transistors.
+ 
+## Getting around {.unnumbered}
+ 
+- Use the **sidebar** to jump to any chapter, and the **search box** to find a term, register, or function name.
+- Each page has its own **contents list** for jumping between sections.
+- Code blocks have a **copy button**.
+- Links to download a **PDF** or **EPUB** copy of the whole book are in the sidebar header.
+ 

@@ -1,0 +1,139 @@
+# Unsigned and Signed Numbers
+
+## Range of Unsigned Numbers
+
+An unsigned number is a numerical value representing a magnitude without
+indicating a direction. It is commonly used to represent non-negative
+quantities, such as count values, measurements, or other non-negative
+values.
+
+When we consider an unsigned number represented in decimal, for
+example, the number of digits or positions determines the range of
+values that can be expressed. If an infinite number of digits or
+positions are available, the number line extends to positive infinity,
+as shown below.
+
+![Illustration Unbound Unsigned Number](../media/images/image5.png){
+  #fig-unsigned-unbounded
+  fig-alt="A number line extends from zero indefinitely in the positive
+  direction."
+  width="5.276in"
+  fig-align="center"
+}
+
+In practical terms, this means there is no upper limit to the magnitude
+of the number that can be represented. In the decimal system, numbers
+such as 1, 10, 100, 1000, and so on illustrate this concept. As we add
+more digits, the magnitude of the number increases without bounds.
+
+However, in many real-world scenarios, we often work with a finite
+number of positions or digits to represent numbers. This limitation
+imposes a finite range of values that can be expressed. For instance, in
+a digital system with a fixed number of bits to represent an unsigned
+number, the maximum value is determined by the number of bits available.
+When the maximum value is reached, fixed-width unsigned arithmetic
+produces overflow. The resulting bit pattern wraps around to zero.
+
+For example, in an 8-bit binary system, the unsigned numbers range from
+0 to 2^8^ − 1 = 255. In fixed-width unsigned arithmetic, incrementing
+255 produces the bit pattern for 0, as illustrated by the figure below.
+This finite range is inherent to the representation and limits the
+magnitude of the values that can be represented.
+
+![Illustration Bounded Unsigned Number](../media/images/image6.png){
+  #fig-unsigned-bounded
+  fig-alt="A finite unsigned number line wraps from its maximum value back to
+  zero."
+  width="3.276in"
+  fig-align="center"
+}
+
+## Range of Signed Numbers
+
+Signed numbers are crucial in numerical representation, especially in
+computer science and mathematics. A signed number is a numerical value
+that can be positive, negative, or zero. Unlike unsigned numbers, signed
+numbers explicitly denote the polarity of the value, indicating whether
+it lies on the positive or negative side of the number line.
+
+Using signed numbers can be beneficial for controlling direction, such
+as in applications involving movement or navigation systems. By
+assigning positive values to represent forward movement and negative
+values to represent backward movement, signed numbers provide a natural
+and intuitive way to encode directional information.
+
+When we consider a signed number represented in decimals, for example,
+the number of digits or positions determines the range of values that
+can be expressed. If an infinite number of digits or positions are
+available, the number line extends from negative infinity to positive
+infinity, as shown below.
+
+![Illustration Unbound Signed Number](../media/images/image7.png){
+  #fig-signed-unbounded
+  fig-alt="A number line extends indefinitely in both the negative and positive
+  directions."
+  width="6.276in"
+  fig-align="center"
+}
+
+Like unsigned numbers, this means there is no lower or upper limit to
+the magnitude of the number that can be represented. As we add more
+digits, the magnitude of the number increases without bounds.
+
+As stated, we often work with a finite number of positions or digits in
+many real-world scenarios to represent numbers. This limitation imposes
+a finite range of values that can be expressed. For instance, in a
+digital system using a fixed-width two's-complement representation, the
+range of values is determined by the number of bits available. When the
+maximum positive value is exceeded, the resulting bit pattern can be
+interpreted as the minimum negative value.
+
+For example, in an 8-bit two's-complement system, the signed numbers
+range from -2^7^ to 2^7^ − 1, or -128 to 127. In fixed-width
+two's-complement arithmetic, incrementing 127 produces the bit pattern
+for -128, as illustrated in the figure below. (In the C programming
+language, however, signed integer overflow is undefined behavior.)
+
+![Illustration Bounded Signed Number](../media/images/image8.png){
+  #fig-signed-bounded
+  fig-alt="A finite signed number line wraps from its maximum positive value to
+  its minimum negative value."
+  width="3.276in"
+  fig-align="center"
+}
+
+## Convert a Negative Decimal to Two's-Complement Binary
+
+To convert a negative decimal number to its two's-complement binary
+representation, first convert its positive magnitude to binary using
+the desired number of bits. Then invert all the bits and add 1. This
+operation is performed on the fixed-width binary representation.
+
+For example, suppose we want to convert the decimal number -13 to its
+8-bit signed binary representation. We first determine the 8-bit binary
+representation for 13 using long division.
+
+$$\frac{13}{2}\  = \ 6\ \text{r}\ 1$$
+
+$$\frac{6}{2}\  = \ 3\ \text{r}\ 0$$
+
+$$\frac{3}{2}\  = \ 1\ \text{r}\ 1$$
+
+$$\frac{1}{2}\  = \ 0\ \text{r}\ 1$$
+
+Therefore, from long division, we know that 13 is 1101 in binary.
+Since the problem states that we are working with an 8-bit signed
+number, we add leading zeros to show all 8 bits: 0000_1101.
+
+Next, we invert all 8 bits and add 1 to obtain the two's complement.
+The resulting bit pattern is the 8-bit two's-complement representation
+of the decimal number -13. The figure below illustrates the conversion
+process.
+
+![Illustration of conversion of 13 to -13 using 2's
+complement](../media/images/image9.png){
+  #fig-signed-bounded-2
+  fig-alt="An illustration of the conversion of 13 to -13 using 2's complement."
+  width="5.276in"
+  fig-align="center"
+}
