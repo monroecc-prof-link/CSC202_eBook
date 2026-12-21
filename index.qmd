@@ -27,7 +27,7 @@ CSC-202 Course Notes
  
 Version {{< var revision >}} ({{< var revision-date >}})
 
-![]../media/images/image2.jpeg){fig-alt="Photo of the CSC202 Expansion Board."}
+![](./media/images/image2.jpeg){fig-alt="Photo of the CSC202 Expansion Board."}
  
 ::: {.cover-meta}
 Bruce Link
@@ -45,7 +45,7 @@ Monroe Community College
 ::: {.content-hidden when-format="html"}
 Revision 4.1
  
-![]../media/images/image2.jpeg){fig-alt="Photo of the CSC202 Expansion Board." width="80%"}
+![](./media/images/image2.jpeg){fig-alt="Photo of the CSC202 Expansion Board." width="80%"}
 :::
  
 # About these notes {.unnumbered}
