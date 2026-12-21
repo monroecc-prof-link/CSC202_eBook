@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>29&nbsp; Digital-to-Analog Converter (DAC) – Programming Embedded Microcontrollers in C and Assembly</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/30-ultrasonic-sensor.html" rel="next">
+<link href="../chapters/28-spi.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-cf7a3699e8e54b90706b717b108e1444.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-d33b04a3ec97d9cbe7dd3f92ed9625d2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles/cover.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/29-dac.html"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Digital-to-Analog Converter (DAC)</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../media/image1.png" alt="Monroe Community College, Information and Computer Technologies" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../media/image1.png" alt="Monroe Community College, Information and Computer Technologies" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Programming Embedded Microcontrollers in C and Assembly</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">About these notes</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Course Overview and Transition</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-number-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to Number Systems</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-signed-numbers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Unsigned and Signed Numbers</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-processor-architecture.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Understanding Processor Architecture</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-embedded-systems.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Embedded Systems</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-arm-cortex-m0.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Arm® Cortex® M0+ Microcontroller</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-ti-mspm0.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Texas Instruments MSPM0+</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-mspm0-sdk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">MSPM0+ Software Development Kit (SDK)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-launchpad.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">LaunchPad Development Kit</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-csc202-board.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">CSC202 Expansion Board</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-software-development.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Fundamentals of Software Development</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-assembly.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Assembly Language Programming</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-c-basics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">C Language Programming Basics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-applied-c.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Applied C Programming</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-stack.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Understanding the Stack</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/16-output-devices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Interfacing with Output Devices</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/17-input-devices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Interfacing with Input Devices</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/18-state-machines.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Introduction to State Machines</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/19-1602-lcd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Interfacing a 1602 LCD Module (I2C Interface)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/20-interrupts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Working with Interrupts</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/21-adc.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Analog-to-Digital Converter (ADC)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/22-pwm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Pulse-Width Modulation (PWM)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/23-dc-motors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">PWM Controlled DC Motors</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/24-servomotors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">PWM Controlled Servomotors</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/25-buzzers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Audio Buzzers</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/26-timers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Timers</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/27-serial-uart.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Serial Communication</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/28-spi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Serial Peripheral Interface (SPI)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/29-dac.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Digital-to-Analog Converter (DAC)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/30-ultrasonic-sensor.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Ultrasonic Sensor (HC-SR04)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/31-appendix-a-mspm0g3507-pin-function.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Appendix A: MSPM0G3507 Pin Functions</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/32-appendix-b-coding-practices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Appendix B: Coding Best Practices</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/33-appendix-c-git-and-github.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Appendix C: Git and GitHub</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/34-appendix-d-i2c.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Appendix D: Inter-Integrated Circuit (I2C)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/35-appendix-e-transistors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">Appendix E: Using Transistors</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview"><span class="header-section-number">29.1</span> Overview</a></li>
+  <li><a href="#dac-fundamentals" id="toc-dac-fundamentals" class="nav-link" data-scroll-target="#dac-fundamentals"><span class="header-section-number">29.2</span> DAC Fundamentals</a></li>
+  <li><a href="#mspm0g3507-dac" id="toc-mspm0g3507-dac" class="nav-link" data-scroll-target="#mspm0g3507-dac"><span class="header-section-number">29.3</span> MSPM0G3507 DAC</a></li>
+  <li><a href="#exploring-the-csc202-sdk" id="toc-exploring-the-csc202-sdk" class="nav-link" data-scroll-target="#exploring-the-csc202-sdk"><span class="header-section-number">29.4</span> Exploring the CSC202 SDK</a>
+  <ul class="collapse">
+  <li><a href="#overview-1" id="toc-overview-1" class="nav-link" data-scroll-target="#overview-1"><span class="header-section-number">29.4.1</span> Overview</a></li>
+  <li><a href="#using-the-dac-functions" id="toc-using-the-dac-functions" class="nav-link" data-scroll-target="#using-the-dac-functions"><span class="header-section-number">29.4.2</span> Using the DAC Functions</a></li>
+  </ul></li>
+  <li><a href="#sample-application-c-code" id="toc-sample-application-c-code" class="nav-link" data-scroll-target="#sample-application-c-code"><span class="header-section-number">29.5</span> Sample Application (C code)</a>
+  <ul class="collapse">
+  <li><a href="#overview-2" id="toc-overview-2" class="nav-link" data-scroll-target="#overview-2"><span class="header-section-number">29.5.1</span> Overview</a></li>
+  <li><a href="#hardware" id="toc-hardware" class="nav-link" data-scroll-target="#hardware"><span class="header-section-number">29.5.2</span> Hardware</a></li>
+  <li><a href="#program-flow" id="toc-program-flow" class="nav-link" data-scroll-target="#program-flow"><span class="header-section-number">29.5.3</span> Program Flow</a></li>
+  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code"><span class="header-section-number">29.5.4</span> Code</a></li>
+  <li><a href="#how-it-works" id="toc-how-it-works" class="nav-link" data-scroll-target="#how-it-works"><span class="header-section-number">29.5.5</span> How It Works</a></li>
+  <li><a href="#things-to-try" id="toc-things-to-try" class="nav-link" data-scroll-target="#things-to-try"><span class="header-section-number">29.5.6</span> Things to Try</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Digital-to-Analog Converter (DAC)</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="overview" class="level2" data-number="29.1">
+<h2 data-number="29.1" class="anchored" data-anchor-id="overview"><span class="header-section-number">29.1</span> Overview</h2>
+<p>In the previous section, we explored Analog-to-Digital Converters (ADCs), which bridge the analog and digital worlds. These devices convert continuous, real-world signals into discrete digital representations that computers can process, enabling digital systems to interact with analog signals. This transformation is fundamental for applications such as sensor readings and audio processing.</p>
+<p>We will focus on the complementary technology that allows digital systems to influence the analog world: the Digital-to-Analog Converter (DAC). While ADCs convert continuous analog inputs into discrete digital outputs, DACs perform the opposite function. They convert discrete digital values into continuous analog signals. Digital systems operate in a discrete environment where information is represented using binary values—0s and 1s. Although digital systems excel at processing, storing, and transmitting data, they require a means to interact with continuous, real-world signals. This is where DACs become essential.</p>
+<p>DACs are critical in numerous embedded system applications where digital outputs must be translated into analog actions. Some key applications include:</p>
+<ul>
+<li><p><strong>Audio Output:</strong> DACs convert digital audio data into analog signals that can feed an audio amplifier or headphone output stage, enabling sound playback.</p></li>
+<li><p><strong>Signal Generation:</strong> DACs generate analog waveforms for testing, simulation, or signal processing applications.</p></li>
+<li><p><strong>Control Systems:</strong> DACs produce analog control signals for actuator and control circuits in systems such as robotics and industrial automation.</p></li>
+<li><p><strong>Communication:</strong> DACs convert digital data into analog signals for transmission over various communication media.</p></li>
+</ul>
+</section>
+<section id="dac-fundamentals" class="level2" data-number="29.2">
+<h2 data-number="29.2" class="anchored" data-anchor-id="dac-fundamentals"><span class="header-section-number">29.2</span> DAC Fundamentals</h2>
+<p>A Digital-to-Analog Converter (DAC) is an electronic device that converts a digital code into a corresponding analog voltage or current. This allows digital systems such as microcontrollers and computers to produce analog outputs for real-world applications. As the digital code changes, the output changes between discrete analog levels; additional filtering can smooth a sequence of levels into a waveform.</p>
+<p>DACs convert a binary number (digital input) into an analog output. The process involves the following steps:</p>
+<ol type="1">
+<li><p><strong>Digital Input:</strong> The DAC receives a binary number from a digital system, typically represented as a series of 0s and 1s.</p></li>
+<li><p><strong>Conversion Process:</strong> The DAC translates this digital number into a corresponding analog value, a voltage or a current.</p></li>
+<li><p><strong>Analog Output:</strong> The resulting analog signal is a continuous waveform or level that can be used in various applications.</p></li>
+</ol>
+<p>DACs come in several types, each with its own architecture and application. The main types of DACs are:</p>
+<ul>
+<li><p><strong>Binary Weighted DACs:</strong> Utilize resistors with weights corresponding to each bit of the digital input.</p></li>
+<li><p><strong>R-2R Ladder DACs:</strong> Employ a network of resistors to convert digital values into a continuous analog output.</p></li>
+<li><p><strong>Sigma-Delta DACs:</strong> Use oversampling and noise shaping to achieve high-resolution analog signals.</p></li>
+</ul>
+</section>
+<section id="mspm0g3507-dac" class="level2" data-number="29.3">
+<h2 data-number="29.3" class="anchored" data-anchor-id="mspm0g3507-dac"><span class="header-section-number">29.3</span> MSPM0G3507 DAC</h2>
+<p>The MSPM0G3507 microcontroller features a single 12-bit Digital-to-Analog Converter called DAC0. This DAC accepts 12-bit data and converts it into an analog signal with minimal CPU involvement, improving the efficiency of applications that require analog output. The DAC supports voltage output resolution conversions in either 8-bit or 12-bit formats, accommodating various precision requirements.</p>
+<p>The figure below shows the functional block diagram of the DAC module.</p>
+<div id="fig-super-set-of-mspm0-io-pin-ch29" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Functional block diagram of the DAC module.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-super-set-of-mspm0-io-pin-ch29-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../media/images/image205.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:7.276in" alt="Functional block diagram of the DAC module.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-super-set-of-mspm0-io-pin-ch29-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;29.1: Functional Block Diagram of the DAC Module
+</figcaption>
+</figure>
+</div>
+<p>Key features of the DAC include its 12-bit core, which supports straight binary and two’s complement data formats. In the straight-binary format, the full-scale output value is 0xFFF at 12-bit resolution and 0xFF at 8-bit resolution. Conversely, when using the two’s-complement data format, the output range is shifted; for instance, a DAC data value of 0x800 (-2048) in the 12-bit resolution setting and 0x80 (-128) in the 8-bit resolution setting results in 0 voltage out. In this case, a value of 0x0 represents the mid-scale output voltage, while a value of 0x7FF in the 12-bit resolution setting and 0x7F in the 8-bit resolution setting corresponds to the full-scale output voltage.</p>
+<p>The DAC output can be routed to internal analog modules, including the operational amplifier (OPA), ADC, and comparator (COMP), or to the external DAC_OUT pin.</p>
+<p>Within the SDK for MSPM0+ microcontrollers, TI provides the file hw_dac12.h to simplify working with the DAC. This file provides definitions for programming structures and constants, enabling access to all registers and bits specifically tailored for MSPM0G350x devices.</p>
+</section>
+<section id="exploring-the-csc202-sdk" class="level2" data-number="29.4">
+<h2 data-number="29.4" class="anchored" data-anchor-id="exploring-the-csc202-sdk"><span class="header-section-number">29.4</span> Exploring the CSC202 SDK</h2>
+<section id="overview-1" class="level3" data-number="29.4.1">
+<h3 data-number="29.4.1" class="anchored" data-anchor-id="overview-1"><span class="header-section-number">29.4.1</span> Overview</h3>
+<p>An SDK (Software Development Kit) has been provided to simplify working with the CSC202 Expansion Board and avoid manually managing each bit and register that controls the outputs. The SDK contains routines that abstract the underlying hardware details between the MSPM0G3507 microcontroller and the CSC202 Expansion Board. These functions are available in the default project directory, making it easier to interact with various modules without dealing directly with low-level hardware registers.</p>
+<p>Below is a table of functions useful for working with output devices.</p>
+<div id="tbl-csc202-support-functions-for-the-dac" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-csc202-support-functions-for-the-dac-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;29.1: CSC202 Support Functions for the DAC
+</figcaption>
+<div aria-describedby="tbl-csc202-support-functions-for-the-dac-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 82%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function Prototype</th>
+<th>General Description Overview</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>void dac_init(void)</code></td>
+<td>Resets and powers up DAC0, then configures it for 12-bit, straight-binary data with the output routed to the DAC_OUT pin. The DAC is left disabled until <code>dac_enable()</code> is called.</td>
+</tr>
+<tr class="even">
+<td><code>void dac_enable(void)</code></td>
+<td>Turns the DAC on so that it drives its output.</td>
+</tr>
+<tr class="odd">
+<td><code>void dac_disable(void)</code></td>
+<td>Turns the DAC off.</td>
+</tr>
+<tr class="even">
+<td><code>void dac_write_data(uint16_t data)</code></td>
+<td>Writes a 12-bit value (0 to 4095) to the DAC data register to set the output voltage.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="using-the-dac-functions" class="level3" data-number="29.4.2">
+<h3 data-number="29.4.2" class="anchored" data-anchor-id="using-the-dac-functions"><span class="header-section-number">29.4.2</span> Using the DAC Functions</h3>
+<p>Using the DAC takes three steps: initialize it once, enable it, and then write data to it whenever the output voltage needs to change.</p>
+<section id="initializing-the-dac" class="level4" data-number="29.4.2.1">
+<h4 data-number="29.4.2.1" class="anchored" data-anchor-id="initializing-the-dac"><span class="header-section-number">29.4.2.1</span> Initializing the DAC</h4>
+<p>The function <code>dac_init()</code> performs the setup that must happen before the DAC can be used. It does the following, in order:</p>
+<ol type="1">
+<li><p>Resets the DAC0 peripheral.</p></li>
+<li><p>Enables power to the DAC0 peripheral.</p></li>
+<li><p>Waits for the peripheral to power up (<code>clock_delay(PERIPHERAL_PWR_UP_DELAY)</code>).</p></li>
+<li><p>Writes the four DAC control registers (CTL0 through CTL3).</p></li>
+</ol>
+<p>The settings written to the control registers are summarized in <a href="#tbl-dac-init-settings" class="quarto-xref">Table&nbsp;<span>29.2</span></a>.</p>
+<div id="tbl-dac-init-settings" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dac-init-settings-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;29.2: DAC Settings Applied by <code>dac_init()</code>
+</figcaption>
+<div aria-describedby="tbl-dac-init-settings-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 38%">
+<col style="width: 43%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Settings Used in <code>dac_init()</code></th>
+<th>What the Settings Do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CTL0</td>
+<td><code>DFM_BINARY</code>, <code>RES__12BITS</code>, <code>ENABLE_CLR</code></td>
+<td>Selects straight-binary data format and 12-bit resolution. The DAC is left disabled.</td>
+</tr>
+<tr class="even">
+<td>CTL1</td>
+<td><code>OPS_OUT0</code>, <code>REFSP_VDDA</code>, <code>REFSN_VSSA</code>, <code>AMPHIZ_HIZ</code>, <code>AMPEN_ENABLE</code></td>
+<td>Sends the output to the DAC_OUT pin, uses VDDA as the positive reference and VSSA as the negative reference, and enables the output buffer.</td>
+</tr>
+<tr class="odd">
+<td>CTL2</td>
+<td><code>DMATRIGEN_CLR</code>, <code>FIFOTRIGSEL_STIM</code>, <code>FIFOTH_LOW</code>, <code>FIFOEN_CLR</code></td>
+<td>Turns off the DMA trigger and the FIFO. These features are not used in this chapter.</td>
+</tr>
+<tr class="even">
+<td>CTL3</td>
+<td><code>STIMCONFIG__500SPS</code>, <code>STIMEN_CLR</code></td>
+<td>Sets the sample time generator to 500 samples per second and leaves it off. It is not used in this chapter.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Because the CSC202 SDK uses VDDA (nominally 3.3 V on the LaunchPad) as the positive reference and VSSA (0 V) as the negative reference, the ideal output range is approximately 0 V to 3.3 V. The actual output swing is limited by the DAC output stage and may not reach either supply rail.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>dac_init()</code> leaves the DAC <strong>disabled</strong> (<code>ENABLE_CLR</code>). You must call <code>dac_enable()</code> after <code>dac_init()</code>, or the DAC will not produce an output.</p>
+</div>
+</div>
+</section>
+<section id="enabling-and-disabling-the-dac" class="level4" data-number="29.4.2.2">
+<h4 data-number="29.4.2.2" class="anchored" data-anchor-id="enabling-and-disabling-the-dac"><span class="header-section-number">29.4.2.2</span> Enabling and Disabling the DAC</h4>
+<p>The function <code>dac_enable()</code> sets the ENABLE bit in the CTL0 register (<code>DAC0-&gt;CTL0 |= DAC12_CTL0_ENABLE_SET</code>), and <code>dac_disable()</code> clears it (<code>DAC0-&gt;CTL0 &amp;= ~DAC12_CTL0_ENABLE_MASK</code>). Only the ENABLE bit changes; the rest of the CTL0 settings are left alone.</p>
+</section>
+<section id="writing-data-to-the-dac" class="level4" data-number="29.4.2.3">
+<h4 data-number="29.4.2.3" class="anchored" data-anchor-id="writing-data-to-the-dac"><span class="header-section-number">29.4.2.3</span> Writing Data to the DAC</h4>
+<p>The function <code>dac_write_data()</code> copies a value into the DAC0 data register (<code>DAC0-&gt;DATA0</code>). Because the DAC is configured for 12-bit straight-binary data, the value should be between 0x000 (0) and 0xFFF (4095). The output voltage follows this relationship:</p>
+<p><span class="math display">\[V_{OUT} \approx V_{REF} \times \frac{DATA}{4096}\]</span></p>
+<p>where <span class="math inline">\(V_{REF}\)</span> is the 3.3 V supply (VDDA) and <span class="math inline">\(DATA\)</span> is the 12-bit value written to the DAC. One step of the DAC (one least significant bit) is about 3.3 V / 4096 ≈ 0.8 mV. <a href="#tbl-dac-example-values" class="quarto-xref">Table&nbsp;<span>29.3</span></a> shows a few example values.</p>
+<div id="tbl-dac-example-values" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dac-example-values-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;29.3: Example DAC Values Assuming VDDA = 3.3 V
+</figcaption>
+<div aria-describedby="tbl-dac-example-values-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">DAC Data (Hex)</th>
+<th style="text-align: center;">DAC Data (Decimal)</th>
+<th style="text-align: center;">Approximate Output Voltage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0x000</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0 V</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0x400</td>
+<td style="text-align: center;">1024</td>
+<td style="text-align: center;">0.825 V</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">0x800</td>
+<td style="text-align: center;">2048</td>
+<td style="text-align: center;">1.65 V</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0xC00</td>
+<td style="text-align: center;">3072</td>
+<td style="text-align: center;">2.475 V</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">0xFFF</td>
+<td style="text-align: center;">4095</td>
+<td style="text-align: center;">3.299 V</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>These are ideal values. A real DAC has small offset and gain errors, and the output buffer cannot drive the output all the way to either supply rail, so expect the measured voltage to differ slightly, especially near 0 V and 3.3 V.</p>
+</section>
+</section>
+</section>
+<section id="sample-application-c-code" class="level2" data-number="29.5">
+<h2 data-number="29.5" class="anchored" data-anchor-id="sample-application-c-code"><span class="header-section-number">29.5</span> Sample Application (C code)</h2>
+<section id="overview-2" class="level3" data-number="29.5.1">
+<h3 data-number="29.5.1" class="anchored" data-anchor-id="overview-2"><span class="header-section-number">29.5.1</span> Overview</h3>
+<p>This example combines the ADC from the previous section with the DAC. The program reads the voltage from the potentiometer on the CSC202 Expansion Board using the ADC, then sends the same value out through the DAC. The DAC output drives a small analog voltage gauge, so turning the potentiometer moves the needle.</p>
+<p>Because both the ADC and the DAC use 12 bits, a value read from the ADC (0 to 4095) can be written directly to the DAC with no scaling. The voltage on the gauge follows the voltage on the potentiometer.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This example assumes the ADC is configured for 12-bit results. If the ADC is configured for a lower resolution, the value must be scaled up before it is written to the DAC.</p>
+</div>
+</div>
+</section>
+<section id="hardware" class="level3" data-number="29.5.2">
+<h3 data-number="29.5.2" class="anchored" data-anchor-id="hardware"><span class="header-section-number">29.5.2</span> Hardware</h3>
+<p>The circuit uses the following connections:</p>
+<ul>
+<li><p>The potentiometer on the CSC202 Expansion Board is the analog input to the ADC.</p></li>
+<li><p>The analog voltage gauge connects between the DAC_OUT pin and ground. Use a series resistor sized for the full-scale current of your gauge so that the DAC output is not asked to supply more current than it can deliver.</p></li>
+</ul>
+</section>
+<section id="program-flow" class="level3" data-number="29.5.3">
+<h3 data-number="29.5.3" class="anchored" data-anchor-id="program-flow"><span class="header-section-number">29.5.3</span> Program Flow</h3>
+<p>The program performs the following steps:</p>
+<ol type="1">
+<li><p>Initialize the clock and the LaunchPad I/O.</p></li>
+<li><p>Initialize the ADC and the DAC, then enable the DAC.</p></li>
+<li><p>Repeat forever:</p>
+<ul>
+<li><p>Read the potentiometer voltage with the ADC.</p></li>
+<li><p>Write the value to the DAC.</p></li>
+<li><p>Wait briefly before reading again.</p></li>
+</ul></li>
+</ol>
+</section>
+<section id="code" class="level3" data-number="29.5.4">
+<h3 data-number="29.5.4" class="anchored" data-anchor-id="code"><span class="header-section-number">29.5.4</span> Code</h3>
+<!-- TODO: confirm the ADC, clock, LaunchPad, and delay function names
+     (clock_init_40mhz, launchpad_gpio_init, adc_init, adc_in,
+     msec_delay), the header file names, and the ADC channel for the
+     potentiometer against the CSC202 SDK and the ADC chapter. -->
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdint.h&gt;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdbool.h&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">"ti/devices/msp/msp.h"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">"clock.h"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">"LaunchPad.h"</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">"adc.h"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">"dac.h"</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#define POT_ADC_CHANNEL    </span><span class="op">(</span><span class="dv">0</span><span class="op">)</span><span class="pp">      </span><span class="co">// ADC channel wired to the potentiometer</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="pp">#define DAC_MAX_VALUE      </span><span class="op">(</span><span class="bn">0xFFF</span><span class="op">)</span><span class="pp">  </span><span class="co">// Largest 12-bit DAC value (4095)</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#define LOOP_DELAY_MS      </span><span class="op">(</span><span class="dv">10</span><span class="op">)</span><span class="pp">     </span><span class="co">// Time between readings in milliseconds</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">//-----------------------------------------------------------------------------</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">// DESCRIPTION:</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">//    This program reads the potentiometer voltage with the ADC and outputs</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co">//    the same voltage through the DAC to drive a small analog voltage gauge.</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co">// INPUT PARAMETERS:</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co">//    none</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co">// OUTPUT PARAMETERS:</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="co">//    none</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co">// RETURN:</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co">//    none</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co">// -----------------------------------------------------------------------------</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="dt">uint16_t</span> pot_value<span class="op">;</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  clock_init_40mhz<span class="op">();</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  launchpad_gpio_init<span class="op">();</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  adc_init<span class="op">();</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  dac_init<span class="op">();</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  dac_enable<span class="op">();</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> <span class="op">(</span><span class="kw">true</span><span class="op">)</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>  <span class="op">{</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Read the potentiometer (12-bit result, 0 to 4095)</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>    pot_value <span class="op">=</span> <span class="op">(</span>adc_in<span class="op">(</span>POT_ADC_CHANNEL<span class="op">));</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Keep the value within the 12-bit range of the DAC</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">((</span>pot_value<span class="op">)</span> <span class="op">&gt;</span> <span class="op">(</span>DAC_MAX_VALUE<span class="op">))</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>      pot_value <span class="op">=</span> <span class="op">(</span>DAC_MAX_VALUE<span class="op">);</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Send the same value out to the voltage gauge</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>    dac_write_data<span class="op">(</span>pot_value<span class="op">);</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    msec_delay<span class="op">(</span>LOOP_DELAY_MS<span class="op">);</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="co">/* main */</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="how-it-works" class="level3" data-number="29.5.5">
+<h3 data-number="29.5.5" class="anchored" data-anchor-id="how-it-works"><span class="header-section-number">29.5.5</span> How It Works</h3>
+<p>The program first initializes the clock and the LaunchPad I/O, and then initializes the ADC and DAC. The call to <code>dac_enable()</code> is required because <code>dac_init()</code> leaves the DAC disabled.</p>
+<p>Inside the infinite loop, <code>adc_in()</code> returns the potentiometer reading as a number from 0 to 4095, which represents a voltage from 0 V to approximately 3.3 V. The <code>if</code> statement makes sure the value never exceeds the largest value the DAC accepts, and <code>dac_write_data()</code> then sets the DAC output to that value. The short delay keeps the program from reading the potentiometer far more often than the gauge needle can move.</p>
+<p>With the potentiometer turned fully one way, the gauge should read zero. As the potentiometer is turned toward the other end, the DAC output rises toward approximately 3.3 V and the needle moves to full scale.</p>
+</section>
+<section id="things-to-try" class="level3" data-number="29.5.6">
+<h3 data-number="29.5.6" class="anchored" data-anchor-id="things-to-try"><span class="header-section-number">29.5.6</span> Things to Try</h3>
+<p>Try the following variations:</p>
+<ul>
+<li><p>Output only half of the potentiometer voltage by shifting the value right one bit before writing it to the DAC.</p></li>
+<li><p>Reverse the gauge so that it reads full scale when the potentiometer is at zero, by subtracting the value from <code>DAC_MAX_VALUE</code>.</p></li>
+<li><p>Use a multimeter to measure the DAC_OUT pin and compare the measured voltage to the values in <a href="#tbl-dac-example-values" class="quarto-xref">Table&nbsp;<span>29.3</span></a>.</p></li>
+</ul>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/28-spi.html" class="pagination-link" aria-label="Serial Peripheral Interface (SPI)">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Serial Peripheral Interface (SPI)</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/30-ultrasonic-sensor.html" class="pagination-link" aria-label="Ultrasonic Sensor (HC-SR04)">
+        <span class="nav-page-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Ultrasonic Sensor (HC-SR04)</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

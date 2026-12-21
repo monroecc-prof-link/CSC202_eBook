@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPI transfer: master and slave swap bytes</title>
+<style>
+  :root { --ink:#1a1a1a; --gray:#595959; --blue:#1f6fb2; --box:#e8f0fa; --err:#b00020; }
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  body { margin:0; padding:12px; background:#fff; color:var(--ink);
+         font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; line-height:1.4; }
+  .wrap { max-width:800px; margin:0 auto; }
+  h1 { font-size:1.25rem; margin:0 0 6px; text-align:center; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family: inherit; }
+  .readout { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .readout output { flex:1 1 240px; background:var(--box); border-radius:10px; padding:8px 14px;
+                    font-size:1.15rem; font-weight:700; text-align:center; }
+  .status { min-height:3em; margin:8px 0 0; text-align:center; font-size:1rem; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin-top:10px; }
+  button { min-height:44px; min-width:44px; padding:8px 16px; font:inherit; font-weight:700; color:var(--ink);
+           background:#fff; border:2px solid var(--ink); border-radius:8px; cursor:pointer; }
+  button:hover { background:var(--box); }
+  button[aria-disabled="true"] { opacity:.45; cursor:not-allowed; }
+  button[aria-disabled="true"]:hover { background:#fff; }
+  label { font-weight:700; display:inline-flex; align-items:center; gap:8px; }
+  input[type=text], select { min-height:44px; font:inherit; padding:4px 8px; border:2px solid var(--ink); border-radius:8px; background:#fff; color:var(--ink); }
+  input[type=text] { width:4.2em; text-transform:uppercase; text-align:center; font-family: ui-monospace, Consolas, monospace; font-weight:700; }
+  input[aria-invalid="true"] { border-color:var(--err); }
+  .err { color:var(--err); font-weight:700; }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+  .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden;
+             clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="sr-only" id="desc">Interactive figure. Two boxes represent the SPI master and the slave. Each holds an 8-bit shift register, and four lines
+    join them: MOSI, MISO, SCK and SS. The two registers form a ring through the MOSI and MISO lines. Each SCLK pulse shifts both registers one bit to the left.
+    After eight pulses the two bytes have swapped places. Use Transfer to run all eight pulses, Step to run one pulse
+    at a time, and Reset to start over. You can also type your own byte values in hexadecimal.</p>
+
+  <div id="shot">
+    <h1>SPI transfer: master and slave swap bytes</h1>
+    <svg id="fig" viewBox="0 0 800 500" aria-hidden="true" focusable="false"></svg>
+    <div class="readout">
+      <output id="out-m" for="mbyte"></output>
+      <output id="out-s" for="sbyte"></output>
+    </div>
+    <p id="status" class="status"></p>
+  </div>
+
+  <div class="controls" aria-describedby="desc" role="group" aria-label="Transfer controls">
+    <button id="transfer" type="button">Transfer 8 bits</button>
+    <button id="step" type="button">Step (1 clock)</button>
+    <button id="reset" type="button">Reset</button>
+    <label>Speed
+      <select id="speed"><option value="1000">Slow</option><option value="600" selected>Normal</option><option value="300">Fast</option></select>
+    </label>
+  </div>
+  <div class="controls">
+    <label>Master byte (hex) <input id="mbyte" type="text" value="B2" maxlength="2" autocomplete="off" spellcheck="false"></label>
+    <label>Slave byte (hex) <input id="sbyte" type="text" value="69" maxlength="2" autocomplete="off" spellcheck="false"></label>
+    <span id="err" class="err" role="alert"></span>
+  </div>
+  <p id="live" class="sr-only" aria-live="polite"></p>
+  <noscript><p>This figure needs JavaScript. It shows two 8-bit registers that swap their contents over eight clock pulses.</p></noscript>
+</div>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PITCH = 36, CW = 34, CH = 46, MX = 46, SX = 468, TOP = 190, YM = TOP + CH / 2;
+  var LANE = 130, PINM = 354, PINS = 446, BOXY = 62, BOXH = 288, SCKY = 292, SSY = 322;
+  var $ = function (id) { return document.getElementById(id); };
+  var svg = $('fig');
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, s, size, weight, fill, anchor) {
+    var t = el('text', { x: x, y: y, 'font-size': size, 'font-weight': weight || 400, fill: fill || '#1a1a1a',
+                         'text-anchor': anchor || 'middle', 'dominant-baseline': 'middle' }, parent);
+    t.textContent = s; return t;
+  }
+  function cellX(base, i) { return base + i * PITCH + CW / 2; }
+  function hex(v) { return '0x' + (v < 16 ? '0' : '') + v.toString(16).toUpperCase(); }
+
+  /* ---------- static drawing ---------- */
+  var defs = el('defs', {}, svg);
+  var mk = el('marker', { id: 'arr', markerWidth: 9, markerHeight: 9, refX: 8, refY: 4.5, orient: 'auto', markerUnits: 'userSpaceOnUse' }, defs);
+  el('path', { d: 'M0,0 L9,4.5 L0,9 z', fill: '#1a1a1a' }, mk);
+
+  var hl = el('rect', { x: 0, y: 414, width: 51, height: 78, rx: 6, fill: '#fff2c2', stroke: '#8a6d00', 'stroke-width': 2, display: 'none' }, svg);
+  var stat = el('g', {}, svg);
+
+  function tokenShape(g, origin, scale) {
+    return el('rect', { x: -15 * scale, y: -19 * scale, width: 30 * scale, height: 38 * scale, rx: 6,
+      fill: origin === 'S' ? '#fde3b0' : '#cfe2f7', stroke: origin === 'S' ? '#8a4b00' : '#1f6fb2',
+      'stroke-width': 2, 'stroke-dasharray': origin === 'S' ? '5 3' : 'none' }, g);
+  }
+  // legend
+  var lg = el('g', { transform: 'translate(40,26)' }, stat); tokenShape(lg, 'M', .7);
+  txt(stat, 62, 26, 'solid border: bit started in the master', 14, 400, '#1a1a1a', 'start');
+  var lg2 = el('g', { transform: 'translate(392,26)' }, stat); tokenShape(lg2, 'S', .7);
+  txt(stat, 414, 26, 'dashed border: bit started in the slave', 14, 400, '#1a1a1a', 'start');
+  txt(stat, 780, 46, 'SPI mode 0, MSB first', 13, 400, '#595959', 'end');
+
+  // boxes
+  function box(x, fill, title) {
+    el('rect', { x: x, y: BOXY, width: 330, height: BOXH, rx: 14, fill: fill, stroke: '#595959', 'stroke-width': 2.5 }, stat);
+    txt(stat, x + 165, BOXY + 22, title, 17, 700);
+  }
+  box(24, '#eef4fb', 'Master (controller)');
+  box(446, '#fff6e6', 'Slave (peripheral)');
+
+  // pin tabs
+  [LANE, YM, SCKY, SSY].forEach(function (y) {
+    [PINM, PINS].forEach(function (x) {
+      el('rect', { x: x - 5, y: y - 11, width: 10, height: 22, fill: '#a0a0a0', stroke: '#595959', 'stroke-width': 1.5 }, stat);
+    });
+  });
+
+  // registers
+  function register(base) {
+    for (var i = 0; i < 8; i++) {
+      el('rect', { x: base + i * PITCH, y: TOP, width: CW, height: CH, rx: 4, fill: '#fff', stroke: '#595959', 'stroke-width': 2 }, stat);
+      txt(stat, cellX(base, i), TOP + CH + 14, String(7 - i), 12, 400, '#595959');
+    }
+    txt(stat, cellX(base, 0), TOP + CH + 30, 'MSB', 13, 700, '#595959');
+    txt(stat, cellX(base, 7), TOP + CH + 30, 'LSB', 13, 700, '#595959');
+  }
+  register(MX); register(SX);
+
+  // wires
+  function wire(pts, arrow) {
+    var a = { points: pts.map(function (p) { return p.join(','); }).join(' '), fill: 'none', stroke: '#1a1a1a',
+              'stroke-width': 3, 'stroke-linejoin': 'round' };
+    if (arrow) a['marker-end'] = 'url(#arr)';
+    return el('polyline', a, stat);
+  }
+  var R7 = MX + 7 * PITCH + CW;
+  wire([[cellX(MX, 0), TOP], [cellX(MX, 0), LANE], [PINM - 5, LANE]], false);            // MOSI inside master
+  wire([[PINM + 5, LANE], [PINS - 5, LANE]], true);                                      // MOSI between boxes
+  wire([[PINS + 5, LANE], [cellX(SX, 7), LANE], [cellX(SX, 7), TOP]], true);             // MOSI inside slave
+  wire([[SX, YM], [PINS + 5, YM]], false);                                               // MISO inside slave
+  wire([[PINS - 5, YM], [PINM + 5, YM]], true);                                          // MISO between boxes
+  wire([[PINM - 5, YM], [R7, YM]], true);                                                // MISO inside master
+  var sckLine = wire([[PINM + 5, SCKY], [PINS - 5, SCKY]], true);
+  var ssLine = wire([[PINM + 5, SSY], [PINS - 5, SSY]], true);
+  txt(stat, 400, LANE - 14, 'MOSI', 14, 700);
+  txt(stat, 400, YM - 14, 'MISO', 14, 700);
+  txt(stat, 400, SCKY - 14, 'SCK', 14, 700);
+  txt(stat, 400, SSY - 14, 'SS', 14, 700);
+  txt(stat, 346, SCKY, 'generates SCK', 13, 400, '#595959', 'end');
+  txt(stat, 346, SSY, 'drives SS low', 13, 400, '#595959', 'end');
+  txt(stat, 458, SCKY, 'SCK shifts the register', 13, 400, '#595959', 'start');
+  txt(stat, 458, SSY, 'SS low selects this slave', 13, 400, '#595959', 'start');
+
+  // SS/CS and SCLK waveforms
+  var CSH = 382, CSL = 407, SL = 480, SH = 442;
+  txt(stat, 92, 394, 'SS', 15, 700, '#1a1a1a', 'end');
+  txt(stat, 92, 461, 'SCK', 15, 700, '#1a1a1a', 'end');
+  var csLine = el('polyline', { points: [[100, CSH], [110, CSH], [110, CSL], [710, CSL], [710, CSH], [740, CSH]].join(' '),
+                                fill: 'none', stroke: '#595959', 'stroke-width': 3, 'stroke-linejoin': 'round' }, stat);
+  var clk = [[100, SL]];
+  for (var ci = 0; ci < 8; ci++) {
+    var cxp = 130 + 70 * ci;
+    clk.push([cxp, SL], [cxp, SH], [cxp + 35, SH], [cxp + 35, SL]);
+    txt(stat, cxp + 17.5, 428, String(ci + 1), 13, 700, '#595959');
+  }
+  clk.push([740, SL]);
+  el('polyline', { points: clk.join(' '), fill: 'none', stroke: '#1f6fb2', 'stroke-width': 3, 'stroke-linejoin': 'round' }, stat);
+
+  var layer = el('g', {}, svg);   // moving tokens
+
+  /* ---------- model ---------- */
+  function tok(bit, origin) { return { bit: bit, origin: origin }; }
+  function fromByte(v, origin) { var a = []; for (var i = 7; i >= 0; i--) a.push(tok((v >> i) & 1, origin)); return a; }
+  function after(own, other, k) { return own.slice(k).concat(other.slice(0, k)); }
+  function val(a) { return a.reduce(function (n, t) { return n * 2 + t.bit; }, 0); }
+
+  var M0, S0, k = 0, started = false, busy = false, timer = 0, raf = 0;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function pathLen(pts) { var L = 0; for (var i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; }
+  function along(pts, s) {
+    for (var i = 1; i < pts.length; i++) {
+      var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      if (s <= d || i === pts.length - 1) { var f = d ? Math.min(1, s / d) : 1; return [pts[i - 1][0] + f * (pts[i][0] - pts[i - 1][0]), pts[i - 1][1] + f * (pts[i][1] - pts[i - 1][1])]; }
+      s -= d;
+    }
+  }
+  var PATH_M2S = [[cellX(MX, 0), YM], [cellX(MX, 0), LANE], [PINM, LANE], [PINS, LANE], [cellX(SX, 7), LANE], [cellX(SX, 7), YM]];
+  var PATH_S2M = [[cellX(SX, 0), YM], [PINS, YM], [PINM, YM], [cellX(MX, 7), YM]];
+
+  function drawToken(t, x, y) {
+    var g = el('g', { transform: 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')' }, layer);
+    tokenShape(g, t.origin, 1);
+    txt(g, 0, 1, String(t.bit), 22, 700);
+  }
+
+  function draw(kk, p, phase) {
+    if (p >= 1) { kk++; p = 0; if (kk >= 8) phase = 'done'; }
+    while (layer.firstChild) layer.removeChild(layer.firstChild);
+    var m = after(M0, S0, kk), s = after(S0, M0, kk);
+    if (p <= 0) {
+      for (var i = 0; i < 8; i++) { drawToken(m[i], cellX(MX, i), YM); drawToken(s[i], cellX(SX, i), YM); }
+    } else {
+      for (var j = 1; j < 8; j++) { drawToken(m[j], cellX(MX, j - p), YM); drawToken(s[j], cellX(SX, j - p), YM); }
+      var pm = along(PATH_M2S, p * pathLen(PATH_M2S)), ps = along(PATH_S2M, p * pathLen(PATH_S2M));
+      drawToken(m[0], pm[0], pm[1]); drawToken(s[0], ps[0], ps[1]);
+    }
+    var running = phase === 'running', hlIdx = p > 0 ? kk : kk - 1;
+    hl.setAttribute('display', running && hlIdx >= 0 && hlIdx < 8 ? 'inline' : 'none');
+    hl.setAttribute('x', 130 + 70 * Math.max(0, Math.min(hlIdx, 7)) - 8);
+    csLine.setAttribute('stroke', running ? '#c0392b' : '#595959');
+    ssLine.setAttribute('stroke', running ? '#c0392b' : '#1a1a1a');
+    sckLine.setAttribute('stroke', p > 0 ? '#c0392b' : '#1a1a1a');
+    var mv = val(m), sv = val(s);
+    $('out-m').textContent = 'Master register: ' + hex(mv);
+    $('out-s').textContent = 'Slave register: ' + hex(sv);
+    var st;
+    if (phase === 'idle') st = 'Ready. The master holds ' + hex(mv) + ' and the slave holds ' + hex(sv) + '. Press Transfer to send eight clock pulses.';
+    else if (phase === 'done') st = 'Transfer complete after 8 clock pulses. The master now holds ' + hex(mv) + ' and the slave holds ' + hex(sv) + '. The bytes have swapped places, and SS/CS returns high.';
+    else if (p > 0) st = 'Clock pulse ' + (kk + 1) + ' of 8: the master sends a ' + m[0].bit + ' on MOSI while the slave sends a ' + s[0].bit + ' on MISO. Both registers shift left by one bit.';
+    else st = 'Clock pulse ' + kk + ' of 8 complete. The master holds ' + hex(mv) + ' and the slave holds ' + hex(sv) + '. Press Step for the next pulse, or Transfer to finish.';
+    $('status').textContent = st;
+    return st;
+  }
+
+  function live(s) { $('live').textContent = s; }
+  function setBusy(b) {
+    busy = b;
+    ['transfer', 'step'].forEach(function (id) { $(id).setAttribute('aria-disabled', b ? 'true' : 'false'); });
+  }
+  function rebase() { var m = after(M0, S0, k), s = after(S0, M0, k); M0 = m; S0 = s; k = 0; }
+  function stopAll() { clearTimeout(timer); cancelAnimationFrame(raf); setBusy(false); }
+
+  function ease(q) { return q * q * (3 - 2 * q); }
+  function oneClock(then) {
+    var dur = reduce ? 0 : +$('speed').value, t0 = 0;
+    started = true;
+    (function frame(ts) {
+      if (!t0) t0 = ts;
+      var q = dur ? Math.min(1, (ts - t0) / dur) : 1;
+      draw(k, ease(q), 'running');
+      if (q < 1) { raf = requestAnimationFrame(frame); return; }
+      k++; var st = draw(k, 0, k >= 8 ? 'done' : 'running');
+      then(st);
+    })(dur ? performance.now() : 0);
+  }
+  function startFresh() { if (k >= 8) rebase(); }
+
+  function doStep() {
+    if (busy) return;
+    startFresh(); setBusy(true);
+    oneClock(function (st) { setBusy(false); live(st); });
+  }
+  function doTransfer() {
+    if (busy) return;
+    startFresh(); setBusy(true); live('Transfer started. SS/CS goes low.');
+    (function next() {
+      oneClock(function (st) {
+        if (k >= 8) { setBusy(false); live(st); return; }
+        timer = setTimeout(next, reduce ? 700 : 150);
+      });
+    })();
+  }
+  function parseHex(s) { return /^[0-9a-f]{1,2}$/i.test(s.trim()) ? parseInt(s, 16) : null; }
+  function doReset() {
+    stopAll();
+    var a = parseHex($('mbyte').value), b = parseHex($('sbyte').value);
+    var bad = (a === null) || (b === null);
+    $('mbyte').setAttribute('aria-invalid', a === null ? 'true' : 'false');
+    $('sbyte').setAttribute('aria-invalid', b === null ? 'true' : 'false');
+    $('err').textContent = bad ? 'Enter one or two hexadecimal digits (00 to FF) in each field.' : '';
+    if (bad) return;
+    M0 = fromByte(a, 'M'); S0 = fromByte(b, 'S'); k = 0; started = false;
+    var st = draw(0, 0, 'idle'); live('Reset. ' + st);
+  }
+
+  $('transfer').addEventListener('click', doTransfer);
+  $('step').addEventListener('click', doStep);
+  $('reset').addEventListener('click', doReset);
+  ['mbyte', 'sbyte'].forEach(function (id) { $(id).addEventListener('change', doReset); });
+
+  M0 = fromByte(0xB2, 'M'); S0 = fromByte(0x69, 'S'); draw(0, 0, 'idle');
+
+  // hook used to render still frames (for the animated GIF)
+  window.__spi = { frame: function (m, s, kk, p) {
+    stopAll(); M0 = fromByte(m, 'M'); S0 = fromByte(s, 'S'); k = kk; started = kk > 0 || p > 0;
+    draw(kk, p, kk >= 8 ? 'done' : (started ? 'running' : 'idle')); } };
+})();
+</script>
+</body>
+</html>
