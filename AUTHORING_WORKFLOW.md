@@ -81,7 +81,7 @@ After installation, close and reopen the terminal.
 **Standalone Pandoc command:**
 
 ```powershell
-pandoc notes.docx -t markdown --extract-media=media -o notes.md
+pandoc notes.docx -t markdown --extract-media=. -o notes.md
 ```
 
 Either PowerShell or Command Prompt (cmd) can be used. Open the terminal in the folder containing the Word document, or navigate there using `cd`.
@@ -173,7 +173,7 @@ For each chapter:
 
 1. Locate its `# Heading` line in `notes.md`.
 2. Select everything from that heading through the line immediately before the next chapter's `# Heading`.
-3. Cut the selected content from `notes.md`.
+3. Copy the selected content (don't cut, so `notes.md` stays complete).
 4. Paste it into the corresponding `.qmd` file.
 
 Continue until all chapters have been extracted.
@@ -220,6 +220,7 @@ Course Notes/
 
 The `notes.md` file is retained as the original converted document. The individual `.qmd` files become the source files used to build the Quarto eBook.
 
+
 ## 6. Cleanup (with AI Assistance)
 
 After splitting, the chapters needed cleanup: fixing image paths (from `chapters/`, use `../media/`) and repairing formatting that did not survive the Word conversion.
@@ -264,6 +265,8 @@ This command also generates or updates a `_publish.yml` file in the repository r
 2. Confirm that **Source** is set to **Deploy from a branch** and **Branch** is set to **`gh-pages`** / **`/ (root)`**.
 3. Wait 1–3 minutes for deployment to finish, then open the published URL shown at the top of the **Pages** settings page (`https://<username>.github.io/<repository-name>/`).
 
+**After moving or re-creating the repository:** Check **Settings > Pages** again. The **Branch** must be **`gh-pages`**, not `main`. If it is set to `main`, the site shows `README.md` instead of the book's cover page, even though `quarto preview` looks correct.
+
 ### Step 3: Publishing Updates
 
 - **Manual updates:** Run `quarto publish gh-pages` locally whenever changes are ready to go live.
@@ -281,7 +284,6 @@ This command also generates or updates a `_publish.yml` file in the repository r
 8. Configure the book structure in `_quarto.yml`.
 9. Preview and render the eBook.
 10. Publish using GitHub Pages.
-
 
 ## Project-Specific Choices
 
