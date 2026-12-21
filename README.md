@@ -12,7 +12,7 @@ The material combines technical explanations, programming examples, illustration
 
 The eBook is published as a website using GitHub Pages.
 
-**[Read the eBook](INSERT-PUBLISHED-URL)**
+**[Read the eBook](https://monroecc-prof-link.github.io/CSC202_eBook/)**
 
 ## Repository Contents
 
