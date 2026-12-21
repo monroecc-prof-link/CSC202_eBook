@@ -2,6 +2,17 @@
 
 This repository contains the source files for the Course Notes eBook. Quarto converts the source files into a website, PDF, and EPUB.
 
+These notes record the major steps used to convert the original Microsoft Word eBook to Quarto, and why.
+
+**Why move from Word?**
+
+- Track changes with Git and keep the source on GitHub.
+- Make the notes easy to edit as they grow.
+- Publish a website with GitHub Pages, and still produce a PDF when needed.
+- Work toward Title II accessibility requirements.
+- Keep typography consistent across many C listings, registers, and bit fields.
+- Word was getting hard to work with as document grew larger.
+
 ## 1. Quarto Installation
 
 Quarto is the publishing tool used to build the eBook. Install it on your computer to preview, edit, and render the book.
@@ -41,6 +52,8 @@ Run these commands from the repository's root folder.
 
 1. Run `quarto publish gh-pages` for the initial publication. This creates the `gh-pages` branch.
 2. Subsequent changes can be published through the repository's configured GitHub Actions workflow when changes are pushed to `main`.
+
+The above assumes the repo has been created and connected to GitHub.
 
 ## 3. Converting Word Documents to Markdown
 
@@ -84,7 +97,7 @@ Either PowerShell or Command Prompt (cmd) can be used. Open the terminal in the 
 
 **Important:** `--extract-media` uses two dashes. The `-t` and `-o` options use one dash.
 
-The extraction directory can be changed. For example, `--extract-media=media` places extracted images in a folder named `media`.
+Using `.` places the images from a Word file in a `media` folder next to `notes.md`. The extraction directory can be changed if desired.
 
 ## 4. Splitting a Markdown Document into Chapters
 
@@ -207,15 +220,27 @@ Course Notes/
 
 The `notes.md` file is retained as the original converted document. The individual `.qmd` files become the source files used to build the Quarto eBook.
 
+## 6. Cleanup (with AI Assistance)
 
-## 6. Publishing to GitHub Pages
+After splitting, the chapters needed cleanup: fixing image paths (from `chapters/`, use `../media/`) and repairing formatting that did not survive the Word conversion.
+
+AI tools (ChatGPT and Claude) helped with much of this work:
+
+- Adding and improving captions for figures, tables, and code listings.
+- Making typography and formatting consistent.
+- Reviewing heading structure.
+- Improving document accessibility, to support ADA Title II and WCAG 2.1 AA requirements
+
+AI-generated suggestions were reviewed before being incorporated into the eBook. The author made every effort to maintain editorial control and remains responsible for the accuracy, accessibility, and overall quality of the final content.
+
+## 7. Publishing to GitHub Pages
 
 The eBook is published to GitHub Pages using a dedicated `gh-pages` branch managed by Quarto.
 
 ### Prerequisites
 
 - **Repository visibility:** Ensure the GitHub repository is **Public** (free GitHub accounts do not support GitHub Pages on private repositories).
-- **Clean configuration:** Verify that `_quarto.yml` does not specify a custom `output-dir` (such as `docs`); Quarto should render to its default output directory.
+- **Output directory:** `_quarto.yml` uses `output-dir: _book`. Keep `_book/` in `.gitignore`, since the rendered site lives on the `gh-pages` branch.
 
 ### Step 1: Initial Publication
 
@@ -242,7 +267,7 @@ This command also generates or updates a `_publish.yml` file in the repository r
 ### Step 3: Publishing Updates
 
 - **Manual updates:** Run `quarto publish gh-pages` locally whenever changes are ready to go live.
-- **Automated updates (GitHub Actions):** If a GitHub Actions workflow is configured in `.github/workflows/`, pushing changes to the `main` branch automatically renders and deploys updates to `gh-pages`. Ensure workflow permissions are enabled under **Settings > Actions > General > Workflow permissions** (**Read and write permissions**).
+- **Automated updates (GitHub Actions):** This project's workflow is `.github/workflows/publish.yml`. Pushing changes to the `main` branch automatically renders and deploys updates to `gh-pages`. Ensure workflow permissions are enabled under **Settings > Actions > General > Workflow permissions** (**Read and write permissions**).
 
 ## Workflow Summary
 
@@ -256,3 +281,25 @@ This command also generates or updates a `_publish.yml` file in the repository r
 8. Configure the book structure in `_quarto.yml`.
 9. Preview and render the eBook.
 10. Publish using GitHub Pages.
+
+
+## Project-Specific Choices
+
+- **Output formats:** HTML, PDF (Typst), and EPUB are all built from the same sources and configured in `_quarto.yml`.
+- **Custom cover:** The cover is in `index.qmd`, styled by `styles/cover.css` and `styles/theme.scss`. PDF and EPUB use a simpler version.
+- **Automatic versioning:** `scripts/version.py` runs before each render (the `pre-render` setting) and writes the Git revision and date to `_variables.yml`. That file is generated, so Git ignores it.
+  - The PDF/EPUB cover still has `Revision 4.1` typed in by hand. Update it manually or switch it to the generated variables.
+- **Interactive demo:** The servo PWM demonstration is listed under `resources` in `_quarto.yml` so it is copied to the published site. PDF needs a static alternative.
+
+### Theme and Engagement
+
+- **Theme:** HTML uses Quarto's Cosmo theme, customized in `styles/theme.scss`.
+- **Animations:** Short GIFs (`media/animations/`) and the interactive demo show behavior that is hard to see in a static figure, to make the notes more engaging for students. PDF needs a static alternative.
+
+### Title II Accessibility
+
+This is an ongoing effort, including:
+
+- **Cover:** The decorative binary pattern is hidden from screen readers (`aria-hidden="true"`), and the sidebar logo has alternative text.
+- **Figures:** Images need meaningful alternative text, and figures and tables have captions.
+- **Code:** Syntax highlighting uses an accessibility-oriented style.
